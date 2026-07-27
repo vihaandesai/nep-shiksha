@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-terracotta: #B85C38;
+  --color-terracotta-dark: #9E4E2E;
+  --color-clay: #C97B4F;
+  --color-cream: #FAF6F0;
+  --color-cream-warm: #F5EDE0;
+  --color-indigo: #2D4A6F;
+  --color-indigo-dark: #1F3A5A;
+  --color-forest: #2D5F3F;
+  --color-ink: #2A1F1A;
+  --color-ink-soft: #4A3F38;
+  --color-muted: #8A7B6F;
+
+  --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+
+  --space-section: 32px;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/atkinsonhyperlegible/v11/9XtFlCJ6M5rBj0oeBQRQf3dd3dKZy9lj.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/atkinsonhyperlegible/v11/9XtFlCJ6M5rBj0oeBQRQf3dd3dKZy9lj.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/atkinsonhyperlegible/v11/9XtFlCJ6M5rBj0oeBQRQf3dd3dKZy9lj.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/atkinsonhyperlegible/v11/9XtFlCJ6M5rBj0oeBQRQf3dd3dKZy9lj.woff2) format('woff2');
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: 17px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #FAF6F0;
+  color: #2A1F1A;
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 768px) {
+  html { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Press feedback for tiles/buttons */
+.tap-feedback {
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+.tap-feedback:active {
+  transform: scale(0.97);
+}
+
+/* Thin divider style */
+.divider {
+  border-top: 1px solid rgba(42, 31, 26, 0.1);
+}
+
+/* Star/circle progress */
+.progress-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #D4C9B8;
+  background: transparent;
+  transition: all 200ms ease;
+}
+.progress-dot.filled {
+  background: #2D4A6F;
+  border-color: #2D4A6F;
+}
+
+/* Fade-in without JS dependency — progressive enhancement */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fadeUp 400ms ease forwards;
+}
+
+/* Lazy-load thumbnail skeleton */
+.thumb-skeleton {
+  background: #EDE5D6;
+}

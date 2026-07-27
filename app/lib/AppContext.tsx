@@ -1,14 +1,15 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
-import { Language, MODULES } from "./modules";
+import { Language } from "./modules";
 
 interface AppState {
   phone: string | null;
   language: Language | null;
+  hydrated: boolean;
   completedModules: Record<string, boolean>;
   preQuizAnswers: Record<string, number[]>; // moduleId -> answers
-  postQuizAnswers: Record<string, number[]>;
+  postQuizAnswers: Record<string, number[]>; // moduleId -> answers
   confidenceBefore: Record<string, number>; // moduleId -> 1-5
   confidenceAfter: Record<string, number>;
 
@@ -29,12 +30,12 @@ const AppContext = createContext<AppState | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [phone, setPhoneState] = useState<string | null>(null);
   const [language, setLanguageState] = useState<Language | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   const [completedModules, setCompletedModules] = useState<Record<string, boolean>>({});
   const [preQuizAnswers, setPreQuizAnswers] = useState<Record<string, number[]>>({});
   const [postQuizAnswers, setPostQuizAnswers] = useState<Record<string, number[]>>({});
   const [confidenceBefore, setConfidenceBeforeState] = useState<Record<string, number>>({});
   const [confidenceAfter, setConfidenceAfterState] = useState<Record<string, number>>({});
-  const [hydrated, setHydrated] = useState(false);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -42,8 +43,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const s = JSON.parse(raw);
-        setPhoneState(s.phone || null);
-        setLanguageState(s.language || null);
+        setPhoneState(s.phone ?? null);
+        setLanguageState(s.language ?? null);
         setCompletedModules(s.completedModules || {});
         setPreQuizAnswers(s.preQuizAnswers || {});
         setPostQuizAnswers(s.postQuizAnswers || {});
@@ -105,7 +106,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider
       value={{
-        phone, language, completedModules, preQuizAnswers, postQuizAnswers,
+        phone, language, hydrated, completedModules, preQuizAnswers, postQuizAnswers,
         confidenceBefore, confidenceAfter,
         setPhone, setLanguage, setModuleCompleted, setPreQuiz, setPostQuiz,
         setConfidenceBefore, setConfidenceAfter, resetAll,

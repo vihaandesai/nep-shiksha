@@ -9,14 +9,14 @@ import { Star, BookOpen, TrendingUp } from "lucide-react";
 import Link from "next/link";
 
 export default function ProgressPage() {
-  const { phone, language, completedModules, preQuizAnswers, postQuizAnswers, confidenceBefore, confidenceAfter } = useApp();
+  const { phone, language, completedModules, preQuizAnswers, postQuizAnswers, confidenceBefore, confidenceAfter, hydrated } = useApp();
   const router = useRouter();
 
   useEffect(() => {
-    if (!phone) router.push("/phone");
-  }, [phone, router]);
+    if (hydrated && !phone) router.push("/phone");
+  }, [hydrated, phone, router]);
 
-  if (!phone) return null;
+  if (!hydrated || !phone) return null;
 
   const completedCount = Object.values(completedModules).filter(Boolean).length;
   const totalModules = MODULES.length;

@@ -4,7 +4,7 @@ import { useApp } from "../lib/AppContext";
 import { MODULES, getModuleTitle, type Difficulty } from "../lib/modules";
 import { BottomNav } from "../lib/BottomNav";
 import Link from "next/link";
-import { Play, Check, Clock } from "lucide-react";
+import { BookOpen, Check, Clock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -15,14 +15,14 @@ const difficultyColor: Record<Difficulty, string> = {
 };
 
 export default function ModulesPage() {
-  const { phone, language, completedModules } = useApp();
+  const { phone, language, completedModules, hydrated } = useApp();
   const router = useRouter();
 
   useEffect(() => {
-    if (!phone) router.push("/phone");
-  }, [phone, router]);
+    if (hydrated && !phone) router.push("/phone");
+  }, [hydrated, phone, router]);
 
-  if (!phone) return null;
+  if (!hydrated || !phone) return null;
 
   return (
     <main className="min-h-screen" style={{ paddingBottom: "80px" }}>
@@ -70,7 +70,7 @@ export default function ModulesPage() {
                     justifyContent: "center",
                   }}
                 >
-                  <Play size={26} fill="#B85C38" color="#B85C38" strokeWidth={0} style={{ marginLeft: "3px" }} />
+                  <BookOpen size={26} color="#B85C38" strokeWidth={2} style={{ marginLeft: "0" }} />
                 </div>
 
                 {/* Duration badge */}

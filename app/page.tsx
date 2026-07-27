@@ -56,7 +56,7 @@ export default function Home() {
             maxWidth: "480px",
           }}
         >
-          Learn NEP 2020 in short, simple videos.
+          Learn NEP 2020 in short, simple lessons.
         </h1>
         <p
           className="fade-up"
@@ -67,7 +67,7 @@ export default function Home() {
             maxWidth: "400px",
           }}
         >
-          Made for government school teachers. Watch a 4-minute video, answer a few questions, track your progress.
+          Made for government school teachers. Read a short lesson, answer a few questions, track your progress.
         </p>
 
         {/* Dominant CTA button */}

@@ -1,21 +1,20 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useApp } from "../../lib/AppContext";
-import { getModule, getModuleTitle, type QuizQuestion } from "../../lib/modules";
+import { getModule, getModuleTitle, getLessonPoint, type QuizQuestion } from "../../lib/modules";
 import { BottomNav } from "../../lib/BottomNav";
 import { useRouter, useParams } from "next/navigation";
-import { ArrowLeft, Play, Check, ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, RotateCcw, BookOpen } from "lucide-react";
 
-type Phase = "pre-quiz" | "video" | "post-quiz" | "done";
+type Phase = "pre-quiz" | "lesson" | "post-quiz" | "done";
 
 export default function ModulePage() {
   const params = useParams();
   const moduleId = params.id as string;
   const router = useRouter();
   const {
-    language, completedModules, preQuizAnswers, postQuizAnswers,
-    confidenceBefore, confidenceAfter,
+    language, completedModules,
     setModuleCompleted, setPreQuiz, setPostQuiz,
     setConfidenceBefore, setConfidenceAfter,
   } = useApp();
@@ -26,12 +25,9 @@ export default function ModulePage() {
   const [postAnswers, setPostAnswers] = useState<number[]>([]);
   const [confidencePre, setConfidencePre] = useState<number>(0);
   const [confidencePost, setConfidencePost] = useState<number>(0);
-  const [videoStarted, setVideoStarted] = useState(false);
-  const [videoEnded, setVideoEnded] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const [lessonRead, setLessonRead] = useState(false);
 
   useEffect(() => {
-    // If already completed, jump to done phase
     if (mod && completedModules[mod.id]) {
       setPhase("done");
     }
@@ -55,12 +51,7 @@ export default function ModulePage() {
   const handlePreSubmit = () => {
     setPreQuiz(mod.id, preAnswers);
     setConfidenceBefore(mod.id, confidencePre);
-    setPhase("video");
-  };
-
-  const handleVideoEnd = () => {
-    setVideoEnded(true);
-    setPhase("post-quiz");
+    setPhase("lesson");
   };
 
   const handlePostSubmit = () => {
@@ -86,7 +77,7 @@ export default function ModulePage() {
           <ArrowLeft size={22} />
         </button>
         <span style={{ fontSize: "0.85rem", color: "#8A7B6F", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px" }}>
-          {phase === "pre-quiz" ? "Before Video" : phase === "video" ? "Watching" : phase === "post-quiz" ? "After Video" : "Complete"}
+          {phase === "pre-quiz" ? "Before Lesson" : phase === "lesson" ? "Reading" : phase === "post-quiz" ? "After Lesson" : "Complete"}
         </span>
       </div>
 
@@ -165,14 +156,14 @@ export default function ModulePage() {
               minHeight: "52px",
             }}
           >
-            Watch Video
+            Read the Lesson
             <ArrowRight size={20} strokeWidth={2.5} />
           </button>
         </div>
       )}
 
-      {/* VIDEO PHASE */}
-      {phase === "video" && (
+      {/* LESSON PHASE (replaces video) */}
+      {phase === "lesson" && (
         <div className="px-5 pt-2 fade-up">
           <h1 style={{ fontSize: "1.3rem", fontWeight: 700, color: "#2A1F1A", lineHeight: 1.3 }}>
             {title}
@@ -181,45 +172,79 @@ export default function ModulePage() {
             {mod.description}
           </p>
 
-          <div className="mt-6" style={{ backgroundColor: "#2A1F1A", borderRadius: "4px", overflow: "hidden", position: "relative" }}>
-            <video
-              ref={videoRef}
-              src={mod.videoUrl}
-              controls
-              playsInline
-              preload="metadata"
-              style={{ width: "100%", display: "block", minHeight: "200px" }}
-              onPlay={() => setVideoStarted(true)}
-              onEnded={handleVideoEnd}
-            />
+          {/* Lesson content — key points to read */}
+          <div className="mt-6 flex flex-col gap-3">
+            {mod.lessonPoints.map((point, pi) => {
+              const text = getLessonPoint(point, language || "en");
+              return (
+                <div
+                  key={pi}
+                  className="p-4"
+                  style={{
+                    backgroundColor: "#F5EDE0",
+                    borderRadius: "4px",
+                    borderLeft: "4px solid #B85C38",
+                  }}
+                >
+                  <div className="flex items-start gap-3">
+                    <span
+                      style={{
+                        flexShrink: 0,
+                        width: "28px",
+                        height: "28px",
+                        borderRadius: "50%",
+                        backgroundColor: "#B85C38",
+                        color: "#FAF6F0",
+                        fontSize: "0.85rem",
+                        fontWeight: 700,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {pi + 1}
+                    </span>
+                    <p style={{ fontSize: "1rem", color: "#2A1F1A", lineHeight: 1.5, flex: 1 }}>
+                      {text}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          {!videoStarted && (
-            <div className="mt-4 p-4" style={{ backgroundColor: "#F5EDE0", borderRadius: "4px" }}>
-              <p style={{ fontSize: "0.95rem", color: "#4A3F38" }}>
-                Press play to watch the video. When it finishes, you'll answer the questions again.
-              </p>
-            </div>
-          )}
+          {/* Confirm read */}
+          <div className="mt-6 p-4" style={{ backgroundColor: "#FAF6F0", border: "1px solid #E5DCC9", borderRadius: "4px" }}>
+            <label className="flex items-center gap-3 tap-feedback" style={{ cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={lessonRead}
+                onChange={(e) => setLessonRead(e.target.checked)}
+                style={{ width: "24px", height: "24px", accentColor: "#B85C38" }}
+              />
+              <span style={{ fontSize: "0.95rem", color: "#2A1F1A", fontWeight: 700 }}>
+                I've read all the points
+              </span>
+            </label>
+          </div>
 
-          {videoEnded && (
-            <button
-              onClick={() => setPhase("post-quiz")}
-              className="tap-feedback mt-6 w-full flex items-center justify-center gap-2"
-              style={{
-                backgroundColor: "#B85C38",
-                color: "#FAF6F0",
-                fontSize: "1.1rem",
-                fontWeight: 700,
-                padding: "16px",
-                borderRadius: "4px",
-                minHeight: "52px",
-              }}
-            >
-              Answer Questions Again
-              <ArrowRight size={20} strokeWidth={2.5} />
-            </button>
-          )}
+          <button
+            onClick={() => setPhase("post-quiz")}
+            disabled={!lessonRead}
+            className="tap-feedback mt-6 w-full flex items-center justify-center gap-2"
+            style={{
+              backgroundColor: lessonRead ? "#B85C38" : "#D4C9B8",
+              color: "#FAF6F0",
+              fontSize: "1.1rem",
+              fontWeight: 700,
+              padding: "16px",
+              borderRadius: "4px",
+              minHeight: "52px",
+            }}
+          >
+            Answer Questions Again
+            <ArrowRight size={20} strokeWidth={2.5} />
+          </button>
         </div>
       )}
 
@@ -336,15 +361,14 @@ export default function ModulePage() {
             </h2>
 
             <div className="flex flex-col gap-4">
-              {/* Score shift */}
               <div className="flex justify-between items-center">
-                <span style={{ fontSize: "0.95rem", color: "#4A3F38" }}>Before video</span>
+                <span style={{ fontSize: "0.95rem", color: "#4A3F38" }}>Before lesson</span>
                 <span style={{ fontSize: "1.2rem", fontWeight: 700, color: "#8A7B6F" }}>
                   {preScore}/{mod.questions.length}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span style={{ fontSize: "0.95rem", color: "#4A3F38" }}>After video</span>
+                <span style={{ fontSize: "0.95rem", color: "#4A3F38" }}>After lesson</span>
                 <span style={{ fontSize: "1.2rem", fontWeight: 700, color: "#2D4A6F" }}>
                   {postScore}/{mod.questions.length}
                 </span>
@@ -408,8 +432,7 @@ export default function ModulePage() {
                 setPostAnswers([]);
                 setConfidencePre(0);
                 setConfidencePost(0);
-                setVideoStarted(false);
-                setVideoEnded(false);
+                setLessonRead(false);
               }}
               className="tap-feedback flex-1 flex items-center justify-center gap-2"
               style={{
